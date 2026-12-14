@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المحفظة المالية الرقمية</title>
+  <!-- استدعاء مكتبة Tailwind CSS للتنسيق السريع والمتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- استدعاء خط Tajawal و Inter من Google Fonts لمظهر عربي عصري -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'sans-serif'],
+            num: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 relative overflow-x-hidden pb-20">
+
+  <!-- خلفيات ضوئية متدرجة لإبراز تأثير الزجاج (Glassmorphism) -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-24 -right-20 w-80 h-80 bg-sky-500/25 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -left-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-24 right-1/4 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- الحاوية الرئيسية للتطبيق -->
+  <main class="max-w-2xl mx-auto px-4 pt-5 sm:pt-8">
+
+    <!-- الرأس (Header) -->
+    <header class="bg-white/[0.07] backdrop-blur-xl border border-white/15 rounded-2xl px-5 py-4 mb-5 flex items-center justify-between shadow-lg shadow-black/20">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-slate-950 shadow-md shadow-sky-500/20">
+          <!-- أيقونة محفظة SVG -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">المحفظة الرقمية</h1>
+          <p class="text-xs text-slate-400">إدارة ذكية متعددة العملات</p>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        حفظ محلي نشط
+      </span>
+    </header>
+
+    <!-- بطاقات الأرصدة للعملات الثلاث (YER, SAR, USD) -->
+    <section aria-label="الأرصدة الحالية" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+      <!-- بطاقة الريال اليمني -->
+      <div class="bg-white/[0.07] backdrop-blur-xl border border-white/15 rounded-2xl p-4 relative overflow-hidden group hover:border-sky-400/40 transition-all shadow-lg shadow-black/15">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-300">ريال يمني</span>
+          <span class="text-[11px] font-num font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/20">YER</span>
+        </div>
+        <div id="balYER" dir="ltr" class="font-num text-xl sm:text-lg font-bold text-white tracking-tight text-right">0</div>
+        <div class="mt-1 text-[11px] text-slate-400">الرصيد الصافي المتاح</div>
+      </div>
+
+      <!-- بطاقة الريال السعودي -->
+      <div class="bg-white/[0.07] backdrop-blur-xl border border-white/15 rounded-2xl p-4 relative overflow-hidden group hover:border-emerald-400/40 transition-all shadow-lg shadow-black/15">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-300">ريال سعودي</span>
+          <span class="text-[11px] font-num font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/20">SAR</span>
+        </div>
+        <div id="balSAR" dir="ltr" class="font-num text-xl sm:text-lg font-bold text-white tracking-tight text-right">0</div>
+        <div class="mt-1 text-[11px] text-slate-400">الرصيد الصافي المتاح</div>
+      </div>
+
+      <!-- بطاقة الدولار الأمريكي -->
+      <div class="bg-white/[0.07] backdrop-blur-xl border border-white/15 rounded-2xl p-4 relative overflow-hidden group hover:border-amber-400/40 transition-all shadow-lg shadow-black/15">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-300">دولار أمريكي</span>
+          <span class="text-[11px] font-num font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/20">USD</span>
+        </div>
+        <div id="balUSD" dir="ltr" class="font-num text-xl sm:text-lg font-bold text-white tracking-tight text-right">0</div>
+        <div class="mt-1 text-[11px] text-slate-400">الرصيد الصافي المتاح</div>
+      </div>
+    </section>
+
+    <!-- شبكة الأزرار السريعة (4 أزرار) -->
+    <section aria-label="الإجراءات السريعة" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+      <!-- زر إضافة دخل -->
+      <button type="button" onclick="openModal('txModal', 'income')"
+        class="bg-gradient-to-br from-emerald-500/25 to-emerald-600/15 hover:from-emerald-500/35 hover:to-emerald-600/25 active:scale-[0.98] backdrop-blur-xl border border-emerald-400/35 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md">
+        <span class="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </span>
+        <span class="text-xs sm:text-sm font-bold text-emerald-200">+ دخل</span>
+      </button>
+
+      <!-- زر إضافة مصروف -->
+      <button type="button" onclick="openModal('txModal', 'expense')"
+        class="bg-gradient-to-br from-rose-500/25 to-rose-600/15 hover:from-rose-500/35 hover:to-rose-600/25 active:scale-[0.98] backdrop-blur-xl border border-rose-400/35 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md">
+        <span class="w-8 h-8 rounded-xl bg-rose-400/20 text-rose-300 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+        </span>
+        <span class="text-xs sm:text-sm font-bold text-rose-200">- مصروف</span>
+      </button>
+
+      <!-- زر أسعار الصرف -->
+      <button type="button" onclick="openModal('ratesModal')"
+        class="bg-white/[0.07] hover:bg-white/[0.13] active:scale-[0.98] backdrop-blur-xl border border-white/15 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md">
+        <span class="w-8 h-8 rounded-xl bg-sky-400/20 text-sky-300 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        <span class="text-xs sm:text-sm font-bold text-slate-100">أسعار الصرف</span>
+      </button>
+
+      <!-- زر تصدير نسخة JSON -->
+      <button type="button" onclick="exportData()"
+        class="bg-white/[0.07] hover:bg-white/[0.13] active:scale-[0.98] backdrop-blur-xl border border-white/15 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md">
+        <span class="w-8 h-8 rounded-xl bg-indigo-400/20 text-indigo-300 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        </span>
+        <span class="text-xs sm:text-sm font-bold text-slate-100">نسخة JSON</span>
+      </button>
+    </section>
+
+    <!-- شريط معلومات أسعار الصرف المرجعية الحالية -->
+    <div class="bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5 mb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+      <span class="text-slate-400">أسعار الصرف المعتمدة:</span>
+      <div class="flex items-center gap-3 font-num" dir="ltr">
+        <span class="bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/10">1 USD = <strong id="displayUsdRate" class="text-sky-300">1,600</strong> YER</span>
+        <span class="bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/10">1 SAR = <strong id="displaySarRate" class="text-emerald-300">425</strong> YER</span>
+      </div>
+    </div>
+
+    <!-- قسم سجل العمليات -->
+    <section aria-label="سجل العمليات المالية">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <span>سجل العمليات</span>
+          <span id="txCount" class="text-xs font-medium bg-white/10 text-slate-300 px-2.5 py-0.5 rounded-full">0 عملية</span>
+        </h2>
+      </div>
+
+      <!-- أزرار التصفية (الكل، الإيرادات، المصروفات، YER، SAR، USD) -->
+      <div class="flex items-center gap-1.5 flex-wrap mb-4" id="filterBar">
+        <button type="button" data-filter="all" onclick="setFilter('all', this)"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer bg-sky-400 text-slate-950 shadow-sm shadow-sky-400/30">
+          الكل
+        </button>
+        <button type="button" data-filter="income" onclick="setFilter('income', this)"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer bg-white/[0.06] text-slate-300 border border-white/10 hover:bg-white/10">
+          الإيرادات
+        </button>
+        <button type="button" data-filter="expense" onclick="setFilter('expense', this)"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer bg-white/[0.06] text-slate-300 border border-white/10 hover:bg-white/10">
+          المصروفات
+        </button>
+        <button type="button" data-filter="YER" onclick="setFilter('YER', this)"
+          class="filter-pill font-num px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer bg-white/[0.06] text-slate-300 border border-white/10 hover:bg-white/10">
+          YER
+        </button>
+        <button type="button" data-filter="SAR" onclick="setFilter('SAR', this)"
+          class="filter-pill font-num px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer bg-white/[0.06] text-slate-300 border border-white/10 hover:bg-white/10">
+          SAR
+        </button>
+        <button type="button" data-filter="USD" onclick="setFilter('USD', this)"
+          class="filter-pill font-num px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer bg-white/[0.06] text-slate-300 border border-white/10 hover:bg-white/10">
+          USD
+        </button>
+      </div>
+
+      <!-- قائمة العمليات -->
+      <div id="txList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- إشعار عائم (Toast Notification) للتأكيدات بدون استخدام alert() -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-slate-900/95 backdrop-blur-xl border border-white/20 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+      <span id="toastText">تم الحفظ بنجاح</span>
+    </div>
+  </div>
+
+  <!-- نافذة منبثقة (Modal): إضافة دخل / مصروف -->
+  <div id="txModal" onclick="handleBackdropClick(event, 'txModal')"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="bg-slate-900/95 border border-white/15 rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="txModalTitle" class="text-lg font-bold text-white">إضافة عملية مالية</h3>
+        <button type="button" onclick="closeModal('txModal')"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="txForm" class="space-y-4">
+        <div>
+          <label for="txType" class="block text-xs font-semibold text-slate-300 mb-1.5">نوع العملية</label>
+          <select id="txType"
+            class="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+            <option value="income" class="bg-slate-900 text-white">دخل / إيراد (+)</option>
+            <option value="expense" class="bg-slate-900 text-white">مصروف / سحب (-)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="txCurrency" class="block text-xs font-semibold text-slate-300 mb-1.5">العملة</label>
+          <select id="txCurrency"
+            class="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+            <option value="YER" class="bg-slate-900 text-white">ريال يمني (YER)</option>
+            <option value="SAR" class="bg-slate-900 text-white">ريال سعودي (SAR)</option>
+            <option value="USD" class="bg-slate-900 text-white">دولار أمريكي (USD)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="txAmount" class="block text-xs font-semibold text-slate-300 mb-1.5">المبلغ</label>
+          <input type="number" id="txAmount" step="any" min="0.01" required placeholder="مثال: 15000"
+            class="w-full font-num rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <div>
+          <label for="txNote" class="block text-xs font-semibold text-slate-300 mb-1.5">البيان / الوصف</label>
+          <input type="text" id="txNote" required placeholder="مثال: مبيعات اليوم، فواتير، تحويل..."
+            class="w-full rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <button type="submit"
+          class="w-full mt-2 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 hover:opacity-95 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition-all cursor-pointer">
+          حفظ العملية في المحفظة
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة منبثقة (Modal): تعديل أسعار الصرف -->
+  <div id="ratesModal" onclick="handleBackdropClick(event, 'ratesModal')"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="bg-slate-900/95 border border-white/15 rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-bold text-white">تعديل أسعار الصرف</h3>
+        <button type="button" onclick="closeModal('ratesModal')"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="ratesForm" class="space-y-4">
+        <div>
+          <label for="rateUsdYer" class="block text-xs font-semibold text-slate-300 mb-1.5">
+            سعر صرف الدولار الأمريكي (<span class="font-num text-sky-300">1 USD = ? YER</span>)
+          </label>
+          <input type="number" id="rateUsdYer" step="any" min="1" required
+            class="w-full font-num rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <div>
+          <label for="rateSarYer" class="block text-xs font-semibold text-slate-300 mb-1.5">
+            سعر صرف الريال السعودي (<span class="font-num text-emerald-300">1 SAR = ? YER</span>)
+          </label>
+          <input type="number" id="rateSarYer" step="any" min="1" required
+            class="w-full font-num rounded-xl bg-white/[0.07] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <button type="submit"
+          class="w-full mt-2 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 hover:opacity-95 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition-all cursor-pointer">
+          حفظ أسعار الصرف
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // مفتاح التخزين المحلي في المتصفح
+    const STORAGE_KEY = "digital_wallet_glass_v1";
+    let currentFilter = "all";
+    let toastTimer = null;
+
+    // بيانات تجريبية افتراضية تظهر عند التشغيل الأول فقط لتوضيح المعاينة
+    function getInitialSeedState() {
+      return {
+        rates: {
+          usdToYer: 1600,
+          sarToYer: 425
+        },
+        transactions: [
+          {
+            id: "seed-1",
+            type: "income",
+            currency: "YER",
+            amount: 125000,
+            note: "إيراد مبيعات نقدية",
+            date: "14/12/2026 · 09:30 ص"
+          },
+          {
+            id: "seed-2",
+            type: "income",
+            currency: "SAR",
+            amount: 1500,
+            note: "حوالة مالية واردة",
+            date: "14/12/2026 · 11:15 ص"
+          },
+          {
+            id: "seed-3",
+            type: "income",
+            currency: "USD",
+            amount: 450,
+            note: "مستحقات مشروع تصميم",
+            date: "13/12/2026 · 04:20 م"
+          },
+          {
+            id: "seed-4",
+            type: "expense",
+            currency: "YER",
+            amount: 28000,
+            note: "مصاريف تشغيل وإنترنت",
+            date: "13/12/2026 · 07:45 م"
+          },
+          {
+            id: "seed-5",
+            type: "expense",
+            currency: "SAR",
+            amount: 220,
+            note: "تجديد اشتراك سحابي",
+            date: "12/12/2026 · 02:10 م"
+          }
+        ]
+      };
+    }
+
+    // تحميل الحالة من LocalStorage أو تهيئتها بالبيانات التجريبية عند التشغيل الأول
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = getInitialSeedState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          rates: parsed.rates || { usdToYer: 1600, sarToYer: 425 },
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch (err) {
+        return getInitialSeedState();
+      }
+    }
+
+    let state = loadState();
+
+    // حفظ الحالة وإعادة رسم الواجهة
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("تعذر الحفظ في LocalStorage:", e);
+      }
+      render();
+    }
+
+    // إظهار إشعار لطيف أسفل الشاشة
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toastText");
+      toastText.textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2400);
+    }
+
+    // فتح النوافذ المنبثقة
+    function openModal(id, presetType = null) {
+      if (id === "txModal" && presetType) {
+        document.getElementById("txType").value = presetType;
+        document.getElementById("txModalTitle").textContent =
+          presetType === "income" ? "إضافة دخل جديد (+)" : "إضافة مصروف جديد (-)";
+      }
+      if (id === "ratesModal") {
+        document.getElementById("rateUsdYer").value = state.rates.usdToYer;
+        document.getElementById("rateSarYer").value = state.rates.sarToYer;
+      }
+      const modal = document.getElementById(id);
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    // إغلاق النوافذ المنبثقة
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // إغلاق النافذة عند النقر على الخلفية المعتمة
+    function handleBackdropClick(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    // تغيير التصفية النشطة
+    function setFilter(filter, btnEl) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.className = "filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer bg-white/[0.06] text-slate-300 border border-white/10 hover:bg-white/10" +
+          (["YER", "SAR", "USD"].includes(btn.dataset.filter) ? " font-num" : "");
+      });
+
+      btnEl.className = "filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer bg-sky-400 text-slate-950 shadow-sm shadow-sky-400/30" +
+        (["YER", "SAR", "USD"].includes(filter) ? " font-num" : "");
+
+      renderTransactions();
+    }
+
+    // معالجة نموذج إضافة عملية جديدة
+    document.getElementById("txForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = document.getElementById("txType").value;
+      const currency = document.getElementById("txCurrency").value;
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const note = document.getElementById("txNote").value.trim();
+
+      if (!amount || amount <= 0 || !note) return;
+
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString("ar-YE") + " · " +
+        now.toLocaleTimeString("ar-YE", { hour: "2-digit", minute: "2-digit" });
+
+      state.transactions.unshift({
+        id: "tx-" + Date.now(),
+        type,
+        currency,
+        amount,
+        note,
+        date: formattedDate
+      });
+
+      e.target.reset();
+      closeModal("txModal");
+      saveState();
+      showToast(type === "income" ? "تم تسجيل الإيراد بنجاح" : "تم تسجيل المصروف بنجاح");
+    });
+
+    // معالجة نموذج تحديث أسعار الصرف
+    document.getElementById("ratesForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const usdToYer = parseFloat(document.getElementById("rateUsdYer").value);
+      const sarToYer = parseFloat(document.getElementById("rateSarYer").value);
+
+      if (usdToYer > 0 && sarToYer > 0) {
+        state.rates = { usdToYer, sarToYer };
+        closeModal("ratesModal");
+        saveState();
+        showToast("تم تحديث أسعار الصرف بنجاح");
+      }
+    });
+
+    // حذف عملية مالية
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      showToast("تم حذف العملية من السجل");
+    }
+
+    // تنسيق الأرقام بفواصل الآلاف
+    function formatNumber(num) {
+      return Number(num).toLocaleString("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // حماية النصوص من حقن HTML
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // تحديث بطاقات الأرصدة وأسعار الصرف
+    function renderBalances() {
+      const totals = { YER: 0, SAR: 0, USD: 0 };
+
+      for (const tx of state.transactions) {
+        const sign = tx.type === "income" ? 1 : -1;
+        if (Object.prototype.hasOwnProperty.call(totals, tx.currency)) {
+          totals[tx.currency] += tx.amount * sign;
+        }
+      }
+
+      document.getElementById("balYER").textContent = formatNumber(totals.YER);
+      document.getElementById("balSAR").textContent = formatNumber(totals.SAR);
+      document.getElementById("balUSD").textContent = formatNumber(totals.USD);
+
+      document.getElementById("displayUsdRate").textContent = formatNumber(state.rates.usdToYer);
+      document.getElementById("displaySarRate").textContent = formatNumber(state.rates.sarToYer);
+    }
+
+    // عرض قائمة العمليات المفلترة
+    function renderTransactions() {
+      const listEl = document.getElementById("txList");
+      const filtered = state.transactions.filter(tx => {
+        if (currentFilter === "all") return true;
+        if (currentFilter === "income" || currentFilter === "expense") return tx.type === currentFilter;
+        return tx.currency === currentFilter;
+      });
+
+      document.getElementById("txCount").textContent = `${filtered.length} عملية`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white/[0.05] backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
+            <p class="text-sm text-slate-400">لا توجد عمليات مسجلة في هذا التصنيف حالياً.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(tx => {
+        const isIncome = tx.type === "income";
+        const sign = isIncome ? "+" : "-";
+        const amountColor = isIncome ? "text-emerald-400" : "text-rose-400";
+        const badgeBg = isIncome
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/20"
+          : "bg-rose-500/15 text-rose-300 border-rose-400/20";
+
+        return `
+          <div class="bg-white/[0.07] hover:bg-white/[0.1] backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3 transition-all shadow-md shadow-black/10">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border ${badgeBg} flex items-center justify-center shrink-0 font-num font-bold text-base">
+                ${isIncome ? "↗" : "↙"}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">${escapeHtml(tx.note)}</div>
+                <div class="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
+                  <span>${escapeHtml(tx.date)}</span>
+                  <span>·</span>
+                  <span class="font-num font-semibold text-slate-300">${escapeHtml(tx.currency)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div dir="ltr" class="font-num text-sm sm:text-base font-bold ${amountColor}">
+                ${sign}${formatNumber(tx.amount)} <span class="text-xs opacity-85">${escapeHtml(tx.currency)}</span>
+              </div>
+              <button type="button" onclick="deleteTx('${escapeHtml(tx.id)}')" title="حذف العملية"
+                class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-300 text-xs font-semibold transition-colors cursor-pointer">
+                حذف
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // تصدير نسخة احتياطية بصيغة JSON
+    function exportData() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: "المحفظة المالية الرقمية",
+        ...state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `wallet-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير النسخة الاحتياطية JSON");
+    }
+
+    // الرسم الأولي للواجهة
+    function render() {
+      renderBalances();
+      renderTransactions();
+    }
+
+    render();
+  </script>
+</body>
+</html>
