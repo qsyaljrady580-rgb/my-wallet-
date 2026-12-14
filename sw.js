@@ -1,9 +1,10 @@
-const CACHE_NAME = "my-wallet-pwa-v2";
+const CACHE_NAME = "my-wallet-pwa-v4";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./1797281488340.jpg"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
