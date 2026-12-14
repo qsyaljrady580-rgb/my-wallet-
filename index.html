@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#0b132b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="محفظتي" />
+  <meta name="apple-mobile-web-app-title" content="محفظة الجرادي" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>محفظتي المالية</title>
+  <link rel="icon" type="image/jpeg" href="./1797281488340.jpg" />
+  <link rel="apple-touch-icon" href="./1797281488340.jpg" />
+  <title>محفظة الجرادي الرقمية</title>
   <style>
     :root {
       --bg-1: #0b132b;
@@ -279,7 +279,7 @@
 <body>
   <div class="app">
     <header class="glass">
-      <h1>المحفظة الرقمية</h1>
+      <h1>محفظة الجرادي الرقمية</h1>
       <div class="header-actions">
         <button class="install-btn" id="installBtn">تثبيت التطبيق</button>
         <span class="badge" id="statusBadge">يعمل بدون إنترنت</span>
@@ -584,14 +584,12 @@
       renderTransactions();
     }
 
-    // تسجيل Service Worker للعمل بدون إنترنت
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // زر التثبيت المباشر على الشاشة الرئيسية
     const installBtn = document.getElementById("installBtn");
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
